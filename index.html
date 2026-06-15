@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti ✨</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========================================================
+           TU CÓDIGO CSS ORIGINAL (CON EL PARCHE PARA VIDEOS)
+           ======================================================== */
+        body {
+            background-color: #fff0f3; /* Tu fondo rosa sutil y limpio */
+            font-family: 'Fredoka', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- PANTALLA DE ENTRADA NECESARIA PARA REPRODUCIR AUDIO/VIDEO --- */
+        .pantalla-entrada {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: #ff4d6d;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            transition: opacity 0.5s ease, pointer-events 0.5s ease;
+        }
+        .btn-entrar {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2rem;
+            background: white;
+            color: #ff4d6d;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .pantalla-entrada h3 { color: white; font-size: 1.8rem; margin: 0; }
+        .ocultar-intro { opacity: 0; pointer-events: none; }
+
+        /* --- CAPA DE VIDEO INTRO (CORREGIDA PARA VIDEOS HORIZONTALES) --- */
+        .capa-video-intro {
+            position: fixed;
+            top: 0; left: 0; 
+            width: 100vw; 
+            height: 100vh;
+            background-color: #000000; /* Fondo negro elegante para que no se vea vacío */
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, pointer-events 0.8s ease;
+        }
+
+        .capa-video-intro video { 
+            width: 100%; 
+            height: auto; 
+            max-height: 100vh;
+            object-fit: contain; /* Fuerza a que el video horizontal se vea COMPLETO */
+        }
+
+        /* --- TU CONTENEDOR PRINCIPAL ORIGINAL --- */
+        .contenedor-principal {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px; /* Tu espacio original de 40px */
+            width: 90%;
+            max-width: 600px;
+            z-index: 5;
+        }
+
+        /* --- TU ANIMACIÓN DE ESCRITURA ORIGINAL --- */
+        .texto-maquina {
+            color: #ff4d6d; /* Tu rosa encendido */
+            font-size: 3.5rem; /* Tu tamaño original gigante */
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 4px solid #ff4d6d;
+            
+            /* Tus animaciones originales */
+            animation: 
+                escribiendo 3s steps(25) infinite alternate,
+                parpadeoCursor 0.8s step-end infinite;
+        }
+
+        /* Elementos extras para Kitty y Daniel */
+        .wrapper-personaje {
+            position: fixed;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 4;
+            transition: opacity 0.5s ease;
+            opacity: 0;
+        }
+        .wrapper-personaje.mostrar-entidad { opacity: 1; }
+        .left-side { left: 30px; }
+        .right-side { right: 30px; }
+        .personaje-img { width: 130px; height: auto; }
+
+        .globo-dialogo {
+            background: white;
+            border: 3px solid #ffb3c6;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 1rem;
+            color: #ff4d6d;
+            max-width: 140px;
+            text-align: center;
+            position: relative;
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .globo-dialogo.visible { opacity: 1; transform: scale(1); }
+
+        .contenedor-botones {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        .mostrar-botones { opacity: 1; pointer-events: auto; }
+
+        /* --- TU CONTENEDOR BOTON ORIGINAL --- */
+        .contenedor-boton {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- TU BOTÓN SÍ ORIGINAL --- */
+        #btn-si {
+            background-color: #ff4d6d;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.5rem; 
+            font-weight: bold;
+            padding: 25px 80px; 
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        #btn-si:hover {
+            transform: scale(1.1); 
+            background-color: #ff758f;
+        }
+        #btn-si:active {
+            transform: scale(0.95);
+        }
+
+        #btn-no {
+            background-color: #ccd5ae;
+            color: #333;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .flor-cayendo {
+            position: absolute;
+            top: -50px; z-index: 2; font-size: 1.2rem;
+            user-select: none; pointer-events: none;
+            animation: caer linear infinite;
+        }
+
+        /* --- TU PANTALLA VICTORIA ORIGINAL (CORREGIDA PARA EL VIDEO) --- */
+        #pantalla-victoria {
+            position: fixed;
+            top: 0; left: 0; 
+            width: 100vw; 
+            height: 100vh;
+            background-color: #000000; /* Fondo negro para que resalte tu video horizontal */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        #pantalla-victoria.mostrar-v { opacity: 1; pointer-events: auto; }
+
+        #pantalla-victoria video { 
+            width: 100%; 
+            height: auto; 
+            max-height: 100vh;
+            object-fit: contain; /* Video final completo sin cortes molestos */
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- TUS ANIMACIONES CSS ORIGINALES --- */
+        @keyframes escribiendo {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes parpadeoCursor {
+            from, to { border-color: transparent; }
+            50% { border-color: #ff4d6d; }
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* RESPONSIVO DE EMERGENCIA: Si es celular, encoge tu texto de 3.5rem para que no rompa la pantalla */
+        @media (max-width: 600px) {
+            .texto-maquina { font-size: 1.6rem; }
+            #btn-si { font-size: 1.8rem; padding: 15px 45px; }
+            .contenedor-principal { gap: 20px; }
+            .personaje-img { width: 90px; }
+            .left-side { left: 10px; }
+            .right-side { right: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="musica-fondo" src="musica.mp3" loop></audio>
+
+    <div id="pantalla-entrada" class="pantalla-entrada">
+        <h3>Te preparé algo especial...</h3>
+        <button class="btn-entrar" onclick="iniciarProyecto()">Abrir ❤️</button>
+    </div>
+
+    <div id="intro-video-contenedor" class="capa-video-intro">
+        <video id="mi-video" src="video.mp4" playsinline></video>
+    </div>
+
+    <div class="wrapper-personaje left-side" id="wrapper-kitty">
+        <div class="globo-dialogo" id="dialogo-kitty">¡Hola! Jiji 🥰</div>
+        <img src="kitty.png" alt="Hello Kitty" class="personaje-img">
+    </div>
+
+    <div class="wrapper-personaje right-side" id="wrapper-daniel">
+        <div class="globo-dialogo" id="dialogo-daniel">Tengo algo que decirte... 😳</div>
+        <img src="daniel.png" alt="Dear Daniel" class="personaje-img">
+    </div>
+
+    <div class="contenedor-principal">
+        <div class="zona-texto">
+            <h1 id="texto-dinamico" class="texto-maquina">¿Quieres ser mi novia? 🎀</h1>
+        </div>
+
+        <div id="bloque-botones" class="contenedor-botones mostrar-botones">
+            <div class="contenedor-boton">
+                <button id="btn-si" onclick="aceptar()">¡SÍ! 💞</button>
+            </div>
+            <button id="btn-no">No 💔</button>
+        </div>
+    </div>
+
+    <div id="pantalla-victoria">
+        <video id="video-victoria" src="victoria.mp4" playsinline></video>
+    </div>
+
+    <script>
+        const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1516192075123785829/mYVVonfrMtCyvRlpGJ3Ak-rWLwqncloJfOhvy6w2lEXpLk_wpg-cTDAnMcGd-etD-W_r";
+
+        const pantallaEntrada = document.getElementById('pantalla-entrada');
